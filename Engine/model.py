@@ -71,5 +71,8 @@ class Config:
             if arg < 1:
                 arg = config_default.values[f"{index} + 2"]
 
-class data:
+class Data:
     configurations: list[Config] = []
+
+class Log:
+    log_data: list[str] = []

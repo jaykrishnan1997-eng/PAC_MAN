@@ -17,7 +17,7 @@ def _load_config(config_filepath: str = "config.json"):
 
     # setting default in case it doesnt exist
     if isinstance(config_data, dict):
-            data.configurations.append(Config(
+            Data.configurations.append(Config(
                 config_unit.get("highscore_filename", config_default["highscore_filename"]),
                 config_unit.get("level", config_default["level"]),
                 config_unit.get("lives", config_default["level"]),
@@ -31,7 +31,7 @@ def _load_config(config_filepath: str = "config.json"):
 
     elif isinstance(config_data, list):
         for config_unit in config_data:
-            data.configurations.append(Config(
+            Data.configurations.append(Config(
                 config_unit.get("highscore_filename", config_default["highscore_filename"]),
                 config_unit.get("level", config_default["level"]),
                 config_unit.get("lives", config_default["level"]),
