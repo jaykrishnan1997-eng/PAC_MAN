@@ -1,17 +1,65 @@
-import typer
+import sys
 import json
-import zipfile
+from Engine.model import Config, data, config_default
 
-whlPath = 'mazegenerator'
-app = typer.Typer()
-
-def _load_config(config_filepath):
+def _load_config(config_filepath: str = "config.json"):
+    # Check, validate and load the config file
+    if not config_filepath.endswith(".json"):
+        print("Usage: python3 pac-man.py config.json")
+        sys.exit(0)
     
+    try:
+        with open(config_filepath, 'r') as f:
+            config_data = json.load(f)
+    except json.JSONDecodeError:
+        print("Invalid config file")
+        sys.exit(0)
 
+    # setting default in case it doesnt exist
+    if isinstance(config_data, dict):
+            data.configurations.append(Config(
+                config_unit.get("highscore_filename", config_default["highscore_filename"]),
+                config_unit.get("level", config_default["level"]),
+                config_unit.get("lives", config_default["level"]),
+                config_unit.get("pacgum", config_default["pacgum"]),
+                config_unit.get("points_per_pacgum", config_default["points_per_pacgum"]),
+                config_unit.get("points_per_super_pacgum", config_default["points_per_super_pacgum"]),
+                config_unit.get("points_per_ghost", config_default["points_per_ghost"]),
+                config_unit.get("seed", config_default["seed"]),
+                config_unit.get("level_max_time", config_default["level_max_time"]))
+            )
 
-@app.command()
-def run(config_filepath: str = typer.Argument("config.json")):
-    config = _load_config(config_filepath)
+    elif isinstance(config_data, list):
+        for config_unit in config_data:
+            data.configurations.append(Config(
+                config_unit.get("highscore_filename", config_default["highscore_filename"]),
+                config_unit.get("level", config_default["level"]),
+                config_unit.get("lives", config_default["level"]),
+                config_unit.get("pacgum", config_default["pacgum"]),
+                config_unit.get("points_per_pacgum", config_default["points_per_pacgum"]),
+                config_unit.get("points_per_super_pacgum", config_default["points_per_super_pacgum"]),
+                config_unit.get("points_per_ghost", config_default["points_per_ghost"]),
+                config_unit.get("seed", config_default["seed"]),
+                config_unit.get("level_max_time", config_default["level_max_time"]))
+            )
+
+    else:
+        print("Invalid configuration file")
+
+def run(configs):
+    pass
+
 
 if __name__ == "__main__":
-    app()
+
+    # length of arguments must be 3
+    if len(sys.argv) != 2:
+        print("Usage: python3 pac-man.py config.json")
+        sys.exit(0)
+
+    # Validate and create config object
+    # breakpoint()
+    config = _load_config(sys.argv[1])
+    print(type(config))
+    # Run
+    run(config)

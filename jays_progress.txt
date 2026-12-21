@@ -1,3 +1,13 @@
-Day1: [Dec 18]
+Day 1: [Dec 18]
 
-json loading: https://tutswiki.com/read-write-json-config-file-in-python/
+    json loading: https://tutswiki.com/read-write-json-config-file-in-python/
+
+Day 2: [Dec 21]
+    Work:
+    * made load config to load the config, use default in case of missing config
+    * Config class to make a single config object
+        - have a small error with the numerical values, trying to set a single for loop to check all the numerical values
+          (may need to make it better for making it case specific eg: time has to be a sensible value not just > 0)
+    To Do (Immediate):
+    * Fix the numerical part
+    * Start with loading the maze maps
