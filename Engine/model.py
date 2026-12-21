@@ -41,6 +41,7 @@ class Config:
             Return: Config object"""
         self.highscore_filename: str = highscore_filename
         self.level: list(dict, dict) = level
+        self.lives: int = lives
         self.pacgum: int = pacgum
         self.points_per_pacgum: int = points_per_pacgum
         self.points_per_super_pacgum: int = points_per_super_pacgum
@@ -63,11 +64,12 @@ class Config:
         ):
             self.level: list(dict, dict) = config_default["level"]
 
+        breakpoint()
         # remaining numerical values validation
-        arg_list = ["lives", "pacgum", "points_per_pacgum", "points_per_super_pacgum", "points_per_ghost", "seed", "level_max_time"]
-        for index,arg in enumerate(arg_list):
-            if self.arg < 1:
-                self.arg = config_default.values[f"{index} + 2"]
+        arg_list = [self.lives, self.pacgum, self.points_per_pacgum, self.points_per_super_pacgum, self.points_per_ghost, self.seed, self.level_max_time]
+        for index, arg in enumerate(arg_list):
+            if arg < 1:
+                arg = config_default.values[f"{index} + 2"]
 
 class data:
     configurations: list[Config] = []
