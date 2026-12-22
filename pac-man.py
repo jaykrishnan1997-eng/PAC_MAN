@@ -1,6 +1,7 @@
 import sys
 import json
-from Engine.model import Config, data, config_default
+from mazegenerator import MazeGenerator
+from Engine.model import Config, Data, config_default
 
 def _load_config(config_filepath: str = "config.json"):
     # Check, validate and load the config file
@@ -47,7 +48,17 @@ def _load_config(config_filepath: str = "config.json"):
         print("Invalid configuration file")
 
 def run(configs):
-    pass
+    generator = MazeGenerator(
+        size=(15, 15),
+        perfect=False,
+        seed=42
+    )
+    print("Maze:")
+    for row in generator.maze:
+        print(row)
+    print("Entry:", generator.maze_entry)
+    print("Exit:", generator.maze_exit)
+    print("Shortest path:", generator.shortest_path)
 
 
 if __name__ == "__main__":
@@ -60,6 +71,5 @@ if __name__ == "__main__":
     # Validate and create config object
     # breakpoint()
     config = _load_config(sys.argv[1])
-    print(type(config))
     # Run
     run(config)

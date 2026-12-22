@@ -64,7 +64,6 @@ class Config:
         ):
             self.level: list(dict, dict) = config_default["level"]
 
-        breakpoint()
         # remaining numerical values validation
         arg_list = [self.lives, self.pacgum, self.points_per_pacgum, self.points_per_super_pacgum, self.points_per_ghost, self.seed, self.level_max_time]
         for index, arg in enumerate(arg_list):

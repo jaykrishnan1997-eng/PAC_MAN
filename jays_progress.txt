@@ -13,3 +13,7 @@ Day 2: [Dec 21]
     To Do (Immediate):
     
     * Start with loading the maze maps
+
+Day 3: [Dec 22]
+    Work:
+    * making rukes in makefile to unzip 
