@@ -15,5 +15,12 @@ Day 2: [Dec 21]
     * Start with loading the maze maps
 
 Day 3: [Dec 22]
-    Work:
-    * making rukes in makefile to unzip 
+    Work: (PM 03)
+    * Make file added and toml added
+    * the maze generation installed and works(PM 03.1, 03.2, 03.3)
+    * fixed the invalid config file error (following the to do list from Eray)
+    * Made a file being.py for the entities and pacman (classes)
+
+    To Do: (PM 03.4++)
+    * failsafe for the generated maze (Reject failed generation, ragged rows, wrong dimensions and invalid masks with a readable error)
+    * data(or better stats) in model is supposed to contain everything (map, characters[also their stats], configs, lives etc) complete it.

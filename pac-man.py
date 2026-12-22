@@ -12,9 +12,10 @@ def _load_config(config_filepath: str = "config.json"):
     try:
         with open(config_filepath, 'r') as f:
             config_data = json.load(f)
-    except json.JSONDecodeError:
-        print("Invalid config file")
+    except Exception as e:
+        print(f"Invalid config file: {e}")
         sys.exit(0)
+
 
     # setting default in case it doesnt exist
     if isinstance(config_data, dict):
