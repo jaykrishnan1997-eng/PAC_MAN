@@ -3,6 +3,7 @@ import json
 from mazegenerator import MazeGenerator
 from Engine.model import Config, Data, config_default
 
+
 def _load_config(config_filepath: str = "config.json"):
     # Check, validate and load the config file
     if not config_filepath.endswith(".json"):

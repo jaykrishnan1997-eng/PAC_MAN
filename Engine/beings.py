@@ -1,9 +1,12 @@
-# class Pacman:
+class Pacman:
 
-# class Blinky:
 
-# class Clyde:
-    
-# class Inky:
-    
-# class Pinky:
+class Ghosts:
+
+    class Blinky:
+
+    class Clyde:
+
+    class Inky:
+
+    class Pinky:

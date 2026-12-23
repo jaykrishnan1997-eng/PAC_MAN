@@ -64,14 +64,26 @@ class Config:
         ):
             self.level: list(dict, dict) = config_default["level"]
 
+        breakpoint()
         # remaining numerical values validation
         arg_list = [self.lives, self.pacgum, self.points_per_pacgum, self.points_per_super_pacgum, self.points_per_ghost, self.seed, self.level_max_time]
         for index, arg in enumerate(arg_list):
             if arg < 1:
                 arg = config_default.values[f"{index} + 2"]
 
+
 class Data:
+    """ Data(Stat) is the class that contain every releveant object of the game"""    
+    game_status: str = "Alive"
+    current_level: int = 1
     configurations: list[Config] = []
+    current_score: int = 0
+    cheat_mode: str | None = None
+    pac_man: Pacman = None
+    ghosts: list[Ghosts] = []
+    gums: list[Gums] = []
+    map: Map = None
+
 
 class Log:
     log_data: list[str] = []

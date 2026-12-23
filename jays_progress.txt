@@ -24,3 +24,12 @@ Day 3: [Dec 22]
     To Do: (PM 03.4++)
     * failsafe for the generated maze (Reject failed generation, ragged rows, wrong dimensions and invalid masks with a readable error)
     * data(or better stats) in model is supposed to contain everything (map, characters[also their stats], configs, lives etc) complete it.
+
+Day 4: [Dec 23]
+    Work: (PM 03)
+    * Updated the data class to hold relevant information like a live-stat
+    * Brought maze validator and bfs from a-maze-ing project (commented in utils)
+
+    To do:
+    * Put the failsafe together and run the check.
+    * Merge the code to master branch after validating each others code!
