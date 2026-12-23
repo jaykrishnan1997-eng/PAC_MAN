@@ -34,7 +34,8 @@ def show_maze(width: int, height: int, seed: int) -> None:
 
     print(f"Saved {path}")
 
-show_maze(14, 10, 42)
-show_maze(14, 10, 123)
-show_maze(16, 12, 42)
-show_maze(20, 15, 42)
+if __name__ == "__main__":
+    show_maze(14, 10, 42)
+    show_maze(14, 10, 123)
+    show_maze(16, 12, 42)
+    show_maze(20, 15, 42)
