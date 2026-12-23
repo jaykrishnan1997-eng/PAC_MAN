@@ -12,6 +12,75 @@ class Visualizer:
         self.running = True
         pygame.display.set_caption(self.caption)
 
+        self.columns = 14
+        self.rows = 10
+        self.padding = 20
+        self.hud_height = 60
+
+        self.calculate_layout()
+
+        self.background_color = (0, 0, 0)
+        self.wall_color = (0, 100, 255)
+        self.wall_thickness = 2
+
+
+    def calculate_layout(self) -> None:
+        """Calculate cell size and center the maze in the window."""
+        available_width = self.width - 2 * self.padding
+        available_height = self.height - self.hud_height - 2 * self.padding
+
+        cell_width = available_width // self.columns
+        cell_height = available_height // self.rows
+
+        self.cell_size = min(cell_width, cell_height)
+        
+        self.maze_width = self.cell_size * self.columns
+        self.maze_height = self.cell_size * self.rows
+
+        self.offset_x = (self.width - self.maze_width) // 2
+        self.offset_y = (
+            self.hud_height
+            + (self.height - self.hud_height - self.maze_height) // 2
+        )
+
+    def draw_maze_border(self) -> None:
+        """Draw the outer boundary of the maze."""
+        pygame.draw.rect(
+            self.screen,
+            self.wall_color,
+            (
+                self.offset_x,
+                self.offset_y,
+                self.maze_width,
+                self.maze_height
+            ),
+            self.wall_thickness
+        )
+
+    def draw_grid(self) -> None:
+        """Draw the maze grid."""
+        for row in range(self.rows + 1):
+            y = self.offset_y + row * self.cell_size
+
+            pygame.draw.line(
+                self.screen,
+                self.wall_color,
+                (self.offset_x, y),
+                (self.offset_x + self.maze_width, y),
+                self.wall_thickness
+            )
+
+        for col in range(self.columns + 1):
+            x = self.offset_x + col * self.cell_size
+
+            pygame.draw.line(
+                self.screen,
+                self.wall_color,
+                (x, self.offset_y),
+                (x, self.offset_y + self.maze_height),
+                self.wall_thickness
+            )
+        
     def handle_key(self, key: int) -> None:
         """Handle keyboard input."""
         if key == pygame.K_RIGHT:
@@ -46,7 +115,10 @@ class Visualizer:
 
     def render(self) -> None:
         """Render the current game state."""
-        pass
+        self.screen.fill(self.background_color)
+        # self.draw_maze_border()
+        self.draw_grid()
+        pygame.display.flip()
 
     def run(self) -> None:
         """Run the main event loop."""
