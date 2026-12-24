@@ -1,4 +1,11 @@
 import pygame
+import json
+from pathlib import Path
+
+NORTH = 1  # 0001
+EAST = 2   # 0010
+SOUTH = 4  # 0100
+WEST = 8   # 1000
 
 class Visualizer:
     """Manage the graphical window and user input."""
@@ -12,16 +19,26 @@ class Visualizer:
         self.running = True
         pygame.display.set_caption(self.caption)
 
-        self.columns = 14
-        self.rows = 10
+        # self.columns = 14
+        # self.rows = 10
         self.padding = 20
         self.hud_height = 60
 
-        self.calculate_layout()
+        # self.calculate_layout()
 
         self.background_color = (0, 0, 0)
         self.wall_color = (0, 100, 255)
         self.wall_thickness = 2
+        self.maze: list[list[int]] = []
+
+    def load_maze(self, filepath: Path) -> list[list[int]]:
+        """Load the generated sample maze."""
+        
+        with open(filepath, "r") as file:
+            data = json.load(file)
+
+        grid: list[list[int]] = data["grid"]
+        return grid
 
 
     def calculate_layout(self) -> None:
@@ -57,29 +74,32 @@ class Visualizer:
             self.wall_thickness
         )
 
-    def draw_grid(self) -> None:
-        """Draw the maze grid."""
-        for row in range(self.rows + 1):
-            y = self.offset_y + row * self.cell_size
-
-            pygame.draw.line(
-                self.screen,
-                self.wall_color,
-                (self.offset_x, y),
-                (self.offset_x + self.maze_width, y),
-                self.wall_thickness
-            )
-
-        for col in range(self.columns + 1):
-            x = self.offset_x + col * self.cell_size
-
-            pygame.draw.line(
-                self.screen,
-                self.wall_color,
-                (x, self.offset_y),
-                (x, self.offset_y + self.maze_height),
-                self.wall_thickness
-            )
+    def draw_maze(self) -> None:
+        """Draw the maze"""
+        
+        for row in range(self.rows):
+            y = self.offset_y + (self.cell_size * row)
+            for col in range(self.columns):
+                x = self.offset_x + (self.cell_size * col)
+                cell = self.maze[row][col]
+                if col < self.columns - 1 and cell & EAST:
+                    pygame.draw.line(
+                        self.screen,
+                        self.wall_color,
+                        (x + self.cell_size, y),
+                        (x + self.cell_size, y + self.cell_size),
+                        self.wall_thickness
+                    )
+                    
+                if row < self.rows - 1 and cell & SOUTH:
+                    pygame.draw.line(
+                        self.screen,
+                        self.wall_color,
+                        (x, y + self.cell_size),
+                        (x + self.cell_size, y + self.cell_size),
+                        self.wall_thickness
+                    )
+            
         
     def handle_key(self, key: int) -> None:
         """Handle keyboard input."""
@@ -116,13 +136,24 @@ class Visualizer:
     def render(self) -> None:
         """Render the current game state."""
         self.screen.fill(self.background_color)
-        # self.draw_maze_border()
-        self.draw_grid()
+        self.draw_maze_border()
+        self.draw_maze()
         pygame.display.flip()
 
     def run(self) -> None:
         """Run the main event loop."""
         clock = pygame.time.Clock()
+
+        # TODO: Integrate maze generation with the game engine.
+        project_root = Path(__file__).resolve().parents[2]
+        folder = project_root / "maze-lab" / "generated"
+        generated_maze = folder / "maze-14x10-seed42.json"
+        self.maze = self.load_maze(generated_maze)
+
+        self.rows = len(self.maze)
+        self.columns = len(self.maze[0])
+
+        self.calculate_layout()
 
         try:
             while self.running:
