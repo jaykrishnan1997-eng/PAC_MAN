@@ -3,6 +3,7 @@ import json
 from Engine.beings import Ghosts, Pacman
 from mazegenerator import MazeGenerator
 from Engine.model import Config, Data, config_default
+from Engine.utils import verify_coherence
 
 
 def _load_config(config_filepath: str = "config.json"):
@@ -36,16 +37,49 @@ def _load_config(config_filepath: str = "config.json"):
     else:
         print("Invalid configuration file")
 
-def _data_initiate(data, config):
+def _normalize_map(map):
+    """ Validate and Open corners of the map and the central coridor """
 
+    # validate the map
+    verify_coherence(map)
+
+    # Opening corners of map
+    w = len(map[0])
+    h = len(map)
+
+    # top left
+    map[0][0] = map[0][0] & 2 
+    map[0][0] = map[0][0] & 4
+
+    # top right 
+    map[0][w - 1] = map[0][w - 1] & 4 
+    map[0][w - 1] = map[0][w - 1] & 8
+
+    # bottom left
+    map[0][0] = map[0][0] & 1 
+    map[0][0] = map[0][0] & 2
+
+    # bottom right
+    map[0][0] = map[0][0] & 1 
+    map[0][0] = map[0][0] & 8
+
+
+
+
+def _data_initiate(data, config):
+    """ Initiate data from level 1 """
     data.configuration = config
     
     generator = MazeGenerator(
-        size=config.level[data.current_leven - 1],
+        size=config.level[0],
         perfect=False,
         seed=42
     )
+    data.map = generator.maze
+    data.pac_man = Pacman()
+    data.ghosts = [Ghost.Blinky(), Ghost.Clyde(), Ghost.Inky(), Ghost.Pinky()]
 
+def _data_update()
 
 def run(config_filepath):
 
@@ -57,7 +91,7 @@ def run(config_filepath):
     data = _data_initiate(data, config)
 
     while (data.configuration.lives > 0):
-        
+
 
 if __name__ == "__main__":
 

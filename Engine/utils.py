@@ -2,12 +2,12 @@
 import random
 from collections import deque
 
-# DIRECTIONS = [
-#     ("N", 1, (0, -1)),
-#     ("E", 2, (1, 0)),
-#     ("S", 4, (0, 1)),
-#     ("W", 8, (-1, 0)),
-# ]
+DIRECTIONS = [
+    ("N", 1, (0, -1)),
+    ("E", 2, (1, 0)),
+    ("S", 4, (0, 1)),
+    ("W", 8, (-1, 0)),
+]
 
 
 
@@ -78,37 +78,11 @@ from collections import deque
 
 # # # #######################CHECKS####################################
 
-# part of 3x3 check for forbidden coridors
-def _has_open_3x3(self, x0: int, y0: int) -> bool:
-    # Check horizontal connections
-    for dy in range(3):
-        for dx in range(2):
-            # East wall exist
-            if self._grid[y0 + dy][x0 + dx] & 2:
-                return False
-    # Check vertical connections
-    for dx in range(3):
-        for dy in range(2):
-            # South wall exist
-            if self._grid[y0 + dy][x0 + dx] & 4:
-                return False
-    return True
-
-
-# 1. check for 3x3 open block to run through every possible cases
-# 3x3 or more ccoridor validator
-def find_open_3x3_blocks(maze: MazeGenerator) -> list[tuple[int, int]]:
-    violations = []
-    for x0 in range(maze._width - 2):
-        for y0 in range(maze._height - 2):
-            if maze._has_open_3x3(x0, y0):
-                violations.append((x0, y0))
-    return violations
 
 
 #  2. method to verify if the created maze is consistent, ie the properties
 #  of each cell agrees with the nearby cell
-def verify_coherence(grid: list[list[int]]) -> list[str]:
+def verify_coherence(grid: list[list[int]]) -> None:
     # Returns a list of error messages for any incoherent wall pairs found.
     errors = []
     width = len(grid[0])
@@ -127,4 +101,7 @@ def verify_coherence(grid: list[list[int]]) -> list[str]:
                 curr_cell = grid[y][x]
                 if bool(curr_cell & 4) != bool(south_cell & 1):
                     errors.append(f"S wall of ({x},{y}) is broken")
-    return errors
+    if errors != 0:
+        print("Map is not coherent. Exiting the program")
+        sys.exit(1)
+

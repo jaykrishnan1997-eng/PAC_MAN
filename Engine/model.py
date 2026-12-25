@@ -81,7 +81,7 @@ class Config:
 class Data:
     """ Data(Stat) is the class that contain every releveant object of the game"""
     # Alive, Dead or Won
-    game_status: str = "Alive"
+    # game_status: str = "Alive"
     current_level: int = 1
     configuration: Config = None
     current_score: int = 0
