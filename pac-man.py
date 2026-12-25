@@ -1,5 +1,6 @@
 import sys
 import json
+from Engine.beings import Ghosts, Pacman
 from mazegenerator import MazeGenerator
 from Engine.model import Config, Data, config_default
 
@@ -9,7 +10,7 @@ def _load_config(config_filepath: str = "config.json"):
     if not config_filepath.endswith(".json"):
         print("Usage: python3 pac-man.py config.json")
         sys.exit(0)
-    
+
     try:
         with open(config_filepath, 'r') as f:
             config_data = json.load(f)
@@ -32,36 +33,31 @@ def _load_config(config_filepath: str = "config.json"):
                 config_unit.get("level_max_time", config_default["level_max_time"]))
             )
 
-    elif isinstance(config_data, list):
-        for config_unit in config_data:
-            Data.configurations.append(Config(
-                config_unit.get("highscore_filename", config_default["highscore_filename"]),
-                config_unit.get("level", config_default["level"]),
-                config_unit.get("lives", config_default["level"]),
-                config_unit.get("pacgum", config_default["pacgum"]),
-                config_unit.get("points_per_pacgum", config_default["points_per_pacgum"]),
-                config_unit.get("points_per_super_pacgum", config_default["points_per_super_pacgum"]),
-                config_unit.get("points_per_ghost", config_default["points_per_ghost"]),
-                config_unit.get("seed", config_default["seed"]),
-                config_unit.get("level_max_time", config_default["level_max_time"]))
-            )
-
     else:
         print("Invalid configuration file")
 
-def run(configs):
+def _data_initiate(data, config):
+
+    data.configuration = config
+    
     generator = MazeGenerator(
-        size=(15, 15),
+        size=config.level[data.current_leven - 1],
         perfect=False,
         seed=42
     )
-    print("Maze:")
-    for row in generator.maze:
-        print(row)
-    print("Entry:", generator.maze_entry)
-    print("Exit:", generator.maze_exit)
-    print("Shortest path:", generator.shortest_path)
 
+
+def run(config_filepath):
+
+    # Load configuration
+    config = _load_config(config_filepath)
+
+    # Populate and instantiate data for a start
+    data: Data = Data()
+    data = _data_initiate(data, config)
+
+    while (data.configuration.lives > 0):
+        
 
 if __name__ == "__main__":
 
@@ -70,8 +66,5 @@ if __name__ == "__main__":
         print("Usage: python3 pac-man.py config.json")
         sys.exit(0)
 
-    # Validate and create config object
-    # breakpoint()
-    config = _load_config(sys.argv[1])
     # Run
-    run(config)
+    run(sys.argv[1])

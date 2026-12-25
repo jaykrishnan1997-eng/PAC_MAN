@@ -33,3 +33,16 @@ Day 4: [Dec 23]
     To do:
     * Put the failsafe together and run the check.
     * Merge the code to master branch after validating each others code!
+
+Day 5: [Dec 24]
+    Work:
+    * spend time in fixing the level config
+
+Day 6: [Dec 25]
+    Work:
+    * cold start and working on the run itself.
+    
+    To do:
+    * Ghost and Pacman class should have a position and respawn time for ghosts
+    * incoporate BFS into ghost code
+    

@@ -1,10 +1,7 @@
 
 config_default = {
-    "highscore_filename" : "score_file.json",
-    "level": [
-        {"width": 14, "height": 10},
-        {"width": 14, "height": 12}
-    ],
+    "highscore_filename": "score_file.json",
+    "level": [[15, 15] for i in range(9)],
     "lives": 3,
     "pacgum": 42,
     "points_per_pacgum": 10,
@@ -40,7 +37,7 @@ class Config:
                     level_max_time
             Return: Config object"""
         self.highscore_filename: str = highscore_filename
-        self.level: list(dict, dict) = level
+        self.level: list(int, int) = level
         self.lives: int = lives
         self.pacgum: int = pacgum
         self.points_per_pacgum: int = points_per_pacgum
@@ -56,15 +53,24 @@ class Config:
 
         # level defaulting
         # breakpoint()
-        if (not isinstance(self.level, list)
-            or (not all(isinstance(items, dict))
-            or (key not in ["width", "height"] for key in items.keys() or
-                value <= 0 for value in items.values())
-                for items in self.level)
-        ):
-            self.level: list(dict, dict) = config_default["level"]
 
-        breakpoint()
+        if self.level != config_default["level"]:
+            if isinstance(self.level, list):
+                temp_list = []
+                for arr in self.level:
+                    if "width" in arr.keys() and "height" in arr.keys() and isinstance(arr("width"), int) and isinstance(arr("height"), int):
+                        temp_list.append(arr("width"), arr("height"))
+                    else:
+                        temp_list.append([15, 15])
+                if len(temp_list) < 10:
+                    for _ in range(9 - len(temp_list)):
+                        temp_list.append([15, 15])
+                self.level = temp_list
+            else:
+                self.level: list(int, int) = config_default["level"]
+        else:
+            self.level: list(int, int) = config_default["level"]
+
         # remaining numerical values validation
         arg_list = [self.lives, self.pacgum, self.points_per_pacgum, self.points_per_super_pacgum, self.points_per_ghost, self.seed, self.level_max_time]
         for index, arg in enumerate(arg_list):
@@ -73,16 +79,17 @@ class Config:
 
 
 class Data:
-    """ Data(Stat) is the class that contain every releveant object of the game"""    
+    """ Data(Stat) is the class that contain every releveant object of the game"""
+    # Alive, Dead or Won
     game_status: str = "Alive"
     current_level: int = 1
-    configurations: list[Config] = []
+    configuration: Config = None
     current_score: int = 0
     cheat_mode: str | None = None
-    pac_man: Pacman = None
-    ghosts: list[Ghosts] = []
-    gums: list[Gums] = []
-    map: Map = None
+    pac_man = None
+    ghosts = []
+    gums = []
+    map = None
 
 
 class Log:
