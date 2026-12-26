@@ -39,3 +39,4 @@ if __name__ == "__main__":
     show_maze(14, 10, 123)
     show_maze(16, 12, 42)
     show_maze(20, 15, 42)
+    show_maze(18, 18, 42)

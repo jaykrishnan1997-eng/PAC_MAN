@@ -1,6 +1,8 @@
 import pygame
 import json
 from pathlib import Path
+from src.ui.state import Session, Snapshot
+from math import ceil
 
 NORTH = 1  # 0001
 EAST = 2   # 0010
@@ -25,7 +27,22 @@ class Visualizer:
         self.background_color = (0, 0, 0)
         self.wall_color = (0, 100, 255)
         self.wall_thickness = 2
-        self.maze: list[list[int]] = []
+        self.maze: tuple[tuple[int, ...], ...] = ()
+
+        self.key_actions = {
+            pygame.K_RIGHT: "RIGHT",
+            pygame.K_d: "RIGHT",
+            pygame.K_LEFT: "LEFT",
+            pygame.K_a: "LEFT",
+            pygame.K_UP: "UP",
+            pygame.K_w: "UP",
+            pygame.K_DOWN: "DOWN",
+            pygame.K_s: "DOWN",
+            pygame.K_ESCAPE: "ESCAPE"
+        }
+
+        pygame.font.init()
+        self.hud_font = pygame.font.Font(None, 30)
 
     def load_maze(self, filepath: Path) -> list[list[int]]:
         """Load the generated sample maze."""
@@ -118,75 +135,94 @@ class Visualizer:
             center,
             radius
         )
+
+    def draw_hud(self, state: Snapshot) -> None:
+        """Draw the current score, lives, level and remaining time."""
+        seconds = max(0, ceil(state.seconds_left))
+
+        labels = (
+            f"SCORE {state.score:06d}",
+            f"LIVES {state.lives}",
+            f"LEVEL {state.level}",
+            f"TIME {seconds}",
+        )
+
+        slot_width = self.width // len(labels)
+
+        for index, label in enumerate(labels):
+            text = self.hud_font.render(
+                label, True, (255, 255, 255)
+            )
+
+            x = index * slot_width + slot_width // 2
+
+            rect = text.get_rect(
+                center=(x, self.hud_height // 2)
+            )
+
+            self.screen.blit(text, rect)
             
-    def handle_key(self, key: int) -> None:
-        """Handle keyboard input."""
-        if key == pygame.K_RIGHT:
-            print("Right key pressed")
+    def handle_key(self, key: int) -> str | None:
+        """Translate keyboard input into a game action."""
+        return self.key_actions.get(key)
 
-        elif key == pygame.K_LEFT:
-            print("Left key pressed")
+    def handle_events(self) -> list[str]:
+        """Collect keyboard actions and process window events."""
+        actions: list[str] = []
 
-        elif key == pygame.K_UP:
-            print("Up key pressed")
-
-        elif key == pygame.K_DOWN:
-            print("Down key pressed")
-
-        elif key == pygame.K_r:
-            print("Restart function comes here")
-
-        elif key == pygame.K_ESCAPE:
-            self.running = False
-
-    def handle_events(self) -> None:
-        """Process window and keyboard events."""
         for event in pygame.event.get():
             if event.type == pygame.QUIT:
                 self.running = False
 
             elif event.type == pygame.KEYDOWN:
-                self.handle_key(event.key)
+                action = self.handle_key(event.key)
+
+                if action == "ESCAPE":
+                    self.running = False
+
+                elif action is not None:
+                    actions.append(action)
 
             if not self.running:
-                return
+                return []
 
-    def render(self) -> None:
+        return actions
+
+    def render(self, state: Snapshot) -> None:
         """Render the current game state."""
+
+        if self.maze is not state.maze:
+            self.maze = state.maze
+            self.rows = len(self.maze)
+            self.columns = len(self.maze[0])
+            self.calculate_layout()
+
         self.screen.fill(self.background_color)
         self.draw_maze_border()
         self.draw_maze()
-        self.draw_player(6, 5)
+        self.draw_player(*state.player)
+        self.draw_hud(state)
+
         pygame.display.flip()
 
-    def run(self) -> None:
+    def run(self, session: Session) -> None:
         """Run the main event loop."""
         clock = pygame.time.Clock()
 
-        # TODO: Integrate maze generation with the game engine.
-        project_root = Path(__file__).resolve().parents[2]
-        folder = project_root / "maze-lab" / "generated"
-        generated_maze = folder / "maze-14x10-seed42.json"
-        self.maze = self.load_maze(generated_maze)
-
-        self.rows = len(self.maze)
-        self.columns = len(self.maze[0])
-
-        self.calculate_layout()
-
         try:
             while self.running:
-                self.handle_events()
+                dt_seconds = clock.tick(60) / 1000.0
+
+                actions = self.handle_events()
 
                 if not self.running:
                     break
 
-                self.render()
-                clock.tick(60)
+                session.step(actions, dt_seconds)
+
+                state = session.snapshot()
+
+                self.render(state)
 
         finally:
             pygame.quit()
-
-if __name__ == "__main__":
-    visualizer = Visualizer()
-    visualizer.run()
