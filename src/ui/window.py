@@ -19,12 +19,8 @@ class Visualizer:
         self.running = True
         pygame.display.set_caption(self.caption)
 
-        # self.columns = 14
-        # self.rows = 10
         self.padding = 20
         self.hud_height = 60
-
-        # self.calculate_layout()
 
         self.background_color = (0, 0, 0)
         self.wall_color = (0, 100, 255)
@@ -99,8 +95,30 @@ class Visualizer:
                         (x + self.cell_size, y + self.cell_size),
                         self.wall_thickness
                     )
+
+    def get_cell_center(
+        self, col: int, row: int
+    ) -> tuple[int, int]:
+        """Convert maze coordinates to pixel coordinates."""
+        half_cell = self.cell_size // 2
+
+        x = self.offset_x + col * self.cell_size + half_cell
+        y = self.offset_y + row * self.cell_size + half_cell
+
+        return x, y
+
+    def draw_player(self, col: int, row: int) -> None:
+        """Draw the player at the center of a maze cell."""
+        center = self.get_cell_center(col, row)
+        radius = self.cell_size // 3
+
+        pygame.draw.circle(
+            self.screen,
+            (255, 255, 0),
+            center,
+            radius
+        )
             
-        
     def handle_key(self, key: int) -> None:
         """Handle keyboard input."""
         if key == pygame.K_RIGHT:
@@ -138,6 +156,7 @@ class Visualizer:
         self.screen.fill(self.background_color)
         self.draw_maze_border()
         self.draw_maze()
+        self.draw_player(6, 5)
         pygame.display.flip()
 
     def run(self) -> None:
