@@ -46,4 +46,12 @@ Day 6: [Dec 25]
     * Ghost and Pacman class should have a position and respawn time for ghosts
     * Same position info for gums and if eaten update score.
     * incoporate BFS into ghost code
-    
+
+Day 7: [Dec 26]
+    Work:
+    * All ghost class initiated with current and initial position, also a checker if that position is avaiilable
+    * Map validation implemented.
+
+    To do:
+    * Same position info for gums and if eaten update score.
+    * incoporate BFS into ghost code.

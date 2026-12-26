@@ -48,38 +48,43 @@ def _normalize_map(map):
     h = len(map)
 
     # top left
-    map[0][0] = map[0][0] & 2 
-    map[0][0] = map[0][0] & 4
+    map[0][0] = map[0][0] & ~2 
+    map[0][0] = map[0][0] & ~4
 
     # top right 
-    map[0][w - 1] = map[0][w - 1] & 4 
-    map[0][w - 1] = map[0][w - 1] & 8
+    map[0][w - 1] = map[0][w - 1] & ~4 
+    map[0][w - 1] = map[0][w - 1] & ~8
 
     # bottom left
-    map[0][0] = map[0][0] & 1 
-    map[0][0] = map[0][0] & 2
+    map[h - 1][0] = map[h - 1][0] & ~1 
+    map[h - 1][0] = map[h - 1][0] & ~2
 
     # bottom right
-    map[0][0] = map[0][0] & 1 
-    map[0][0] = map[0][0] & 8
+    map[h - 1][w - 1] = map[h - 1][w - 1] & ~1 
+    map[h - 1][w - 1] = map[h - 1][w - 1] & ~8
+
+    return map
 
 
 
-
-def _data_initiate(data, config):
+def _data_initiate(data):
     """ Initiate data from level 1 """
-    data.configuration = config
     
     generator = MazeGenerator(
-        size=config.level[0],
+        size=data.configuration.level[0],
         perfect=False,
         seed=42
     )
-    data.map = generator.maze
-    data.pac_man = Pacman()
-    data.ghosts = [Ghost.Blinky(), Ghost.Clyde(), Ghost.Inky(), Ghost.Pinky()]
+    data.map = _normalize_map(generator.maze)
+    data.pac_man = Pacman(data)
+    data.ghosts = Ghost(data)
+    data.gums = Gums(data)
 
-def _data_update()
+def _next_level(data):
+
+
+def _data_update(data):
+    
 
 def run(config_filepath):
 
@@ -88,10 +93,11 @@ def run(config_filepath):
 
     # Populate and instantiate data for a start
     data: Data = Data()
-    data = _data_initiate(data, config)
+    data.configuration = coonfig
+    data = _data_initiate(data)
 
     while (data.configuration.lives > 0):
-
+        _data_update(data)
 
 if __name__ == "__main__":
 
