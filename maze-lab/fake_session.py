@@ -10,13 +10,36 @@ class FakeSession:
 
     def __init__(self, maze: list[list[int]]) -> None:
         """Initialize a session with sample game data."""
+        player = (6, 5)
+
+        last_col = len(maze[0]) - 1
+        last_row = len(maze) - 1
+
+        powers = (
+            (0, 0),
+            (last_col, 0),
+            (0, last_row),
+            (last_col, last_row),
+        )
+
+        excluded = {player, *powers}
+
+        pellets = tuple(
+            (col, row)
+            for row, line in enumerate(maze)
+            for col, cell in enumerate(line)
+            if cell != 15 and (col, row) not in excluded
+        )
+        
         self.state = Snapshot(
             maze=tuple(tuple(row) for row in maze),
-            player=(6, 5),
+            player=player,
             score=0,
             lives=3,
             level=1,
-            seconds_left=90.0
+            seconds_left=90.0,
+            pellets=pellets,
+            powers=powers
         )
 
         self.directions: list[str] = []
@@ -53,7 +76,14 @@ if __name__ == "__main__":
 
     visualizer.key_actions[pygame.K_SPACE] = "SPACE"
 
+    before = session.snapshot()
+
     visualizer.run(session)
 
+    after = session.snapshot()
+
     print("Directions:", session.directions)
-    print("Score:", session.snapshot().score)
+    print("Previous score:", before.score)
+    print("Current score:", after.score)
+    print("Previous position:", before.player)
+    print("Current position:", after.player)

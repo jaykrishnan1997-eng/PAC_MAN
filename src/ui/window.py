@@ -136,6 +136,27 @@ class Visualizer:
             radius
         )
 
+    def draw_pellets(self, state: Snapshot) -> None:
+        """Draw regular and power pellets."""
+        small = max(1, self.cell_size // 15)
+        large = max(small + 1, self.cell_size // 6)
+
+        groups = (
+            (state.pellets, small),
+            (state.powers, large)
+        )
+
+        for positions, radius in groups:
+            for col, row in positions:
+                center = self.get_cell_center(col, row)
+
+                pygame.draw.circle(
+                    self.screen,
+                    (255, 220, 180),
+                    center,
+                    radius
+                )
+
     def draw_hud(self, state: Snapshot) -> None:
         """Draw the current score, lives, level and remaining time."""
         seconds = max(0, ceil(state.seconds_left))
@@ -200,6 +221,7 @@ class Visualizer:
         self.screen.fill(self.background_color)
         self.draw_maze_border()
         self.draw_maze()
+        self.draw_pellets(state)
         self.draw_player(*state.player)
         self.draw_hud(state)
 

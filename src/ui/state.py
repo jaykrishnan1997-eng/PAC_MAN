@@ -14,6 +14,8 @@ class Snapshot:
     lives: int
     level: int
     seconds_left: float
+    pellets: tuple[tuple[int, int], ...] = ()
+    powers: tuple[tuple[int, int], ...] = ()
 
 class Session(Protocol):
     """Define the interface between the engine and the UI."""
