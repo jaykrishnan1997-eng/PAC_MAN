@@ -1,6 +1,6 @@
 from dataclasses import replace
 
-from src.ui.state import Snapshot
+from src.ui.state import Snapshot, GhostSnapshot
 from src.ui.window import Visualizer
 
 DIRECTIONS = ("UP", "DOWN", "LEFT", "RIGHT")
@@ -15,14 +15,21 @@ class FakeSession:
         last_col = len(maze[0]) - 1
         last_row = len(maze) - 1
 
-        powers = (
+        corners = (
             (0, 0),
             (last_col, 0),
             (0, last_row),
             (last_col, last_row),
         )
 
+        powers = corners
+
         excluded = {player, *powers}
+
+        ghosts = tuple(
+            GhostSnapshot(home=corner, pos=corner)
+            for corner in corners
+        )
 
         pellets = tuple(
             (col, row)
@@ -39,7 +46,8 @@ class FakeSession:
             level=1,
             seconds_left=90.0,
             pellets=pellets,
-            powers=powers
+            powers=powers,
+            ghosts=ghosts
         )
 
         self.directions: list[str] = []
@@ -73,6 +81,9 @@ if __name__ == "__main__":
     maze = visualizer.load_maze(generated_maze)
 
     session = FakeSession(maze)
+    
+    for ghost in session.snapshot().ghosts:
+        print(ghost)
 
     visualizer.key_actions[pygame.K_SPACE] = "SPACE"
 

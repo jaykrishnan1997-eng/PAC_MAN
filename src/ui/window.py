@@ -44,6 +44,13 @@ class Visualizer:
         pygame.font.init()
         self.hud_font = pygame.font.Font(None, 30)
 
+        self.ghost_colors = (
+            (255, 80, 80),    # Red
+            (255, 150, 210),  # Pink
+            (80, 230, 230),   # Cyan
+            (255, 165, 60),   # Orange
+        )
+
     def load_maze(self, filepath: Path) -> list[list[int]]:
         """Load the generated sample maze."""
         
@@ -113,6 +120,32 @@ class Visualizer:
                         self.wall_thickness
                     )
 
+    def draw_hud(self, state: Snapshot) -> None:
+        """Draw the current score, lives, level and remaining time."""
+        seconds = max(0, ceil(state.seconds_left))
+
+        labels = (
+            f"SCORE {state.score:06d}",
+            f"LIVES {state.lives}",
+            f"LEVEL {state.level}",
+            f"TIME {seconds}",
+        )
+
+        slot_width = self.width // len(labels)
+
+        for index, label in enumerate(labels):
+            text = self.hud_font.render(
+                label, True, (255, 255, 255)
+            )
+
+            x = index * slot_width + slot_width // 2
+
+            rect = text.get_rect(
+                center=(x, self.hud_height // 2)
+            )
+
+            self.screen.blit(text, rect)
+
     def get_cell_center(
         self, col: int, row: int
     ) -> tuple[int, int]:
@@ -157,31 +190,28 @@ class Visualizer:
                     radius
                 )
 
-    def draw_hud(self, state: Snapshot) -> None:
-        """Draw the current score, lives, level and remaining time."""
-        seconds = max(0, ceil(state.seconds_left))
+    def draw_ghosts(self, state: Snapshot) -> None:
+        """Draw visible ghosts at the center of their cells."""
+        size = self.cell_size * 2 // 3
+        thickness = max(1, self.cell_size // 12)
 
-        labels = (
-            f"SCORE {state.score:06d}",
-            f"LIVES {state.lives}",
-            f"LEVEL {state.level}",
-            f"TIME {seconds}",
-        )
+        for index, ghost in enumerate(state.ghosts):
+            if ghost.pos is None or ghost.mode == "RETURNING":
+                continue
 
-        slot_width = self.width // len(labels)
+            color = self.ghost_colors[index]
+            center = self.get_cell_center(*ghost.pos)
 
-        for index, label in enumerate(labels):
-            text = self.hud_font.render(
-                label, True, (255, 255, 255)
+            rect = pygame.Rect(0, 0, size, size)
+            rect.center = center
+
+            pygame.draw.rect(
+                self.screen,
+                color,
+                rect,
+                width=thickness,
+                border_radius=size // 4
             )
-
-            x = index * slot_width + slot_width // 2
-
-            rect = text.get_rect(
-                center=(x, self.hud_height // 2)
-            )
-
-            self.screen.blit(text, rect)
             
     def handle_key(self, key: int) -> str | None:
         """Translate keyboard input into a game action."""
@@ -221,9 +251,10 @@ class Visualizer:
         self.screen.fill(self.background_color)
         self.draw_maze_border()
         self.draw_maze()
-        self.draw_pellets(state)
-        self.draw_player(*state.player)
         self.draw_hud(state)
+        self.draw_pellets(state)
+        self.draw_ghosts(state)
+        self.draw_player(*state.player)
 
         pygame.display.flip()
 

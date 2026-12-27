@@ -3,6 +3,13 @@
 from dataclasses import dataclass
 from typing import Protocol
 
+@dataclass(frozen=True)
+class GhostSnapshot:
+    """Represent the current state of a ghost."""
+
+    home: tuple[int, int]
+    pos: tuple[int, int] | None
+    mode: str = "CHASE"
 
 @dataclass(frozen=True)
 class Snapshot:
@@ -16,6 +23,7 @@ class Snapshot:
     seconds_left: float
     pellets: tuple[tuple[int, int], ...] = ()
     powers: tuple[tuple[int, int], ...] = ()
+    ghosts: tuple[GhostSnapshot, ...] = ()
 
 class Session(Protocol):
     """Define the interface between the engine and the UI."""
