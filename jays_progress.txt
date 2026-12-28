@@ -55,3 +55,16 @@ Day 7: [Dec 26]
     To do:
     * Same position info for gums and if eaten update score.
     * incoporate BFS into ghost code.
+
+Day 8: [Dec 28]
+    Work:
+    * move function for Pacman implemented.
+    * Some corrections and using copy() to use code reusability
+    * made data self initialized
+    * Map validator removed and made compact, trusting the generated maze with the corners
+    * All Pacman, ghosts, gums updated and 
+
+    To do:
+    * Now all ghosts are blinky, need to update each ghosts code
+    * code runs until the pacman dies.
+    * Is there option for reset?
