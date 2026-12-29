@@ -1,5 +1,6 @@
 import sys
 import json
+import time
 import random
 from Engine.beings import Ghosts, Pacman, Gums
 from mazegenerator import MazeGenerator
@@ -21,10 +22,7 @@ def _load_config(data, config_filepath: str = "config.json"):
         print(f"Invalid config file: {e}")
         sys.exit(1)
 
-
-
     # setting default in case config is not a dictionary
-
     if not isinstance(config_data, dict):
         print("Invalid config format. Using default configuration")
         config_data = {}
@@ -55,7 +53,28 @@ def _data_update(data, key=None):
     if key is not None:
         data.pac_man.move(key)
 
-    data.gums.collect()
+    # a timer that will reduce life and restart level if reached
+    elapsed = time.monotonic() - data.level_start_time
+    remaining_time = max(
+        0,
+        data.configuration.level_max_time - int(elapsed)
+    )
+
+    if remaining_time <= 0:
+        data.configuration.lives -= 1
+
+        if data.configuration.lives <= 0:
+            data.game_status = "game_over"
+            return
+
+        _load_level(data)
+        return
+
+    collected_gum = data.gums.collect()
+    if collected_gum and not data.gums.gums:
+        _next_level(data)
+        return
+
     data.ghosts.update_cooldown()
     data.ghosts.move()
     data.ghosts.check_collision()
@@ -98,6 +117,8 @@ def _load_level(data):
     data.ghosts = Ghosts(data)
     data.gums = Gums(data)
 
+    data.level_start_time = time.monotonic()
+
     return data
 
 
@@ -118,6 +139,8 @@ def run(config_filepath):
         and data.game_status == "playing"
     ):
         _data_update(data)
+        # frame rate should coontrol this
+        time.sleep(1)
         print(
             "Pacman:", data.pac_man.current_position,
             "Ghosts:", [g.current_position for g in data.ghosts.ghosts]

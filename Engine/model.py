@@ -114,6 +114,7 @@ class Data:
         # Alive, Dead or Won
         # game_status: str = "Alive"
         self.current_level: int = 1
+        self.level_start_time = None
         self.configuration: Config = None
         self.current_score: int = 0
         self.cheat_mode: str | None = None
