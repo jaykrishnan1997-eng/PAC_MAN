@@ -13,3 +13,58 @@ Day 2: [Dec 21]
     To Do (Immediate):
     
     * Start with loading the maze maps
+
+Day 3: [Dec 22]
+    Work: (PM 03)
+    * Make file added and toml added
+    * the maze generation installed and works(PM 03.1, 03.2, 03.3)
+    * fixed the invalid config file error (following the to do list from Eray)
+    * Made a file being.py for the entities and pacman (classes)
+
+    To Do: (PM 03.4++)
+    * failsafe for the generated maze (Reject failed generation, ragged rows, wrong dimensions and invalid masks with a readable error)
+    * data(or better stats) in model is supposed to contain everything (map, characters[also their stats], configs, lives etc) complete it.
+
+Day 4: [Dec 23]
+    Work: (PM 03)
+    * Updated the data class to hold relevant information like a live-stat
+    * Brought maze validator and bfs from a-maze-ing project (commented in utils)
+
+    To do:
+    * Put the failsafe together and run the check.
+    * Merge the code to master branch after validating each others code!
+
+Day 5: [Dec 24]
+    Work:
+    * spend time in fixing the level config
+
+Day 6: [Dec 25]
+    Work:
+    * cold start and working on the run itself.
+    
+    To do:
+    * Ghost and Pacman class should have a position and respawn time for ghosts
+    * Same position info for gums and if eaten update score.
+    * incoporate BFS into ghost code
+
+Day 7: [Dec 26]
+    Work:
+    * All ghost class initiated with current and initial position, also a checker if that position is avaiilable
+    * Map validation implemented.
+
+    To do:
+    * Same position info for gums and if eaten update score.
+    * incoporate BFS into ghost code.
+
+Day 8: [Dec 28]
+    Work:
+    * move function for Pacman implemented.
+    * Some corrections and using copy() to use code reusability
+    * made data self initialized
+    * Map validator removed and made compact, trusting the generated maze with the corners
+    * All Pacman, ghosts, gums updated and 
+
+    To do:
+    * Now all ghosts are blinky, need to update each ghosts code
+    * code runs until the pacman dies.
+    * Is there option for reset?

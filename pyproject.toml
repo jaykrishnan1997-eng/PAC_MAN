@@ -1,0 +1,30 @@
+# This is a TOML document
+
+[project]
+name = "pac_man"
+version = "0.1.0"
+description = "pac_man"
+requires-python = ">=3.10,<3.13"
+
+authors = [
+    { name = "Eray Cakiray", email = "ecakiray@student.42heilbronn.de" },
+    { name = "Jay Krishnan", email = "jkrishna@student.42heilbronn.de" },
+]
+
+dependencies = [
+    "pydantic>=2.11.0",
+    "mazegenerator"
+]
+
+[tool.uv.sources]
+mazegenerator = { path = "./mazegenerator-2.1.0-py3-none-any.whl"}
+
+[dependency-groups]
+dev = [
+    "mypy",
+    "flake8",
+    "pytest",
+]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]

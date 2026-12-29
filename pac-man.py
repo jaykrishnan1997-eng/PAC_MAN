@@ -1,53 +1,152 @@
 import sys
 import json
-from Engine.model import Config, data, config_default
+import time
+import random
+from Engine.beings import Ghosts, Pacman, Gums
+from mazegenerator import MazeGenerator
+from Engine.model import Config, Data, config_default
+from Engine.utils import verify_coherence
 
-def _load_config(config_filepath: str = "config.json"):
+
+def _load_config(data, config_filepath: str = "config.json"):
     # Check, validate and load the config file
     if not config_filepath.endswith(".json"):
         print("Usage: python3 pac-man.py config.json")
-        sys.exit(0)
-    
+        sys.exit(1)
+
+    # Read JSON file
     try:
         with open(config_filepath, 'r') as f:
             config_data = json.load(f)
-    except json.JSONDecodeError:
-        print("Invalid config file")
-        sys.exit(0)
+    except (OSError, json.JSONDecodeError) as e:
+        print(f"Invalid config file: {e}")
+        sys.exit(1)
 
-    # setting default in case it doesnt exist
-    if isinstance(config_data, dict):
-            Data.configurations.append(Config(
-                config_unit.get("highscore_filename", config_default["highscore_filename"]),
-                config_unit.get("level", config_default["level"]),
-                config_unit.get("lives", config_default["level"]),
-                config_unit.get("pacgum", config_default["pacgum"]),
-                config_unit.get("points_per_pacgum", config_default["points_per_pacgum"]),
-                config_unit.get("points_per_super_pacgum", config_default["points_per_super_pacgum"]),
-                config_unit.get("points_per_ghost", config_default["points_per_ghost"]),
-                config_unit.get("seed", config_default["seed"]),
-                config_unit.get("level_max_time", config_default["level_max_time"]))
-            )
+    # setting default in case config is not a dictionary
+    if not isinstance(config_data, dict):
+        print("Invalid config format. Using default configuration")
+        config_data = {}
 
-    elif isinstance(config_data, list):
-        for config_unit in config_data:
-            Data.configurations.append(Config(
-                config_unit.get("highscore_filename", config_default["highscore_filename"]),
-                config_unit.get("level", config_default["level"]),
-                config_unit.get("lives", config_default["level"]),
-                config_unit.get("pacgum", config_default["pacgum"]),
-                config_unit.get("points_per_pacgum", config_default["points_per_pacgum"]),
-                config_unit.get("points_per_super_pacgum", config_default["points_per_super_pacgum"]),
-                config_unit.get("points_per_ghost", config_default["points_per_ghost"]),
-                config_unit.get("seed", config_default["seed"]),
-                config_unit.get("level_max_time", config_default["level_max_time"]))
-            )
+    #  Load config with default
+    data.configuration = Config(
+        config_data.get("highscore_filename", config_default["highscore_filename"]),
+        config_data.get("level", config_default["level"]),
+        config_data.get("lives", config_default["lives"]),
+        config_data.get("pacgum", config_default["pacgum"]),
+        config_data.get("points_per_pacgum", config_default["points_per_pacgum"]),
+        config_data.get("points_per_super_pacgum", config_default["points_per_super_pacgum"]),
+        config_data.get("points_per_ghost", config_default["points_per_ghost"]),
+        config_data.get("seed", config_default["seed"]),
+        config_data.get("level_max_time", config_default["level_max_time"])
+    )
 
+    return data.configuration
+
+
+def _data_initiate(data):
+    """ Initiate data from level 1 """
+    data.current_level = 1
+    return _load_level(data)
+
+
+def _data_update(data, key=None):
+    if key is not None:
+        data.pac_man.move(key)
+
+    # a timer that will reduce life and restart level if reached
+    elapsed = time.monotonic() - data.level_start_time
+    remaining_time = max(
+        0,
+        data.configuration.level_max_time - int(elapsed)
+    )
+
+    if remaining_time <= 0:
+        data.configuration.lives -= 1
+
+        if data.configuration.lives <= 0:
+            data.game_status = "game_over"
+            return
+
+        _load_level(data)
+        return
+
+    collected_gum = data.gums.collect()
+    if collected_gum and not data.gums.gums:
+        _next_level(data)
+        return
+
+    data.ghosts.update_cooldown()
+    data.ghosts.move()
+    data.ghosts.check_collision()
+
+    if data.configuration.lives <= 0:
+        data.game_status = "game_over"
+
+
+def _next_level(data):
+    data.current_level += 1
+    return _load_level(data)
+
+
+def _load_level(data):
+    """ Generate and initialize the current level """
+
+    level_index = data.current_level - 1
+
+    if not 0 <= level_index < len(data.configuration.level):
+        data.game_status = "won"
+        return data
+
+    if data.current_level == 1:
+        seed = 42
     else:
-        print("Invalid configuration file")
+        seed = random.randint(0, 2**32 - 1)
 
-def run(configs):
-    pass
+    data.seed = seed
+
+    generator = MazeGenerator(
+        size=data.configuration.level[level_index],
+        perfect=False,
+        seed=seed
+    )
+
+    data.map = generator.maze
+    verify_coherence(data.map)
+
+    data.pac_man = Pacman(data)
+    data.ghosts = Ghosts(data)
+    data.gums = Gums(data)
+
+    data.level_start_time = time.monotonic()
+
+    return data
+
+
+def run(config_filepath):
+
+    # initializing the entire core
+    data: Data = Data()
+
+    # Load configuration
+    _load_config(data, config_filepath)
+
+    # Populate and instantiate data for a start
+    data.game_status = "playing"
+    data = _data_initiate(data)
+
+    while (
+        data.configuration.lives > 0
+        and data.game_status == "playing"
+    ):
+        _data_update(data)
+        # frame rate should coontrol this
+        time.sleep(1)
+        print(
+            "Pacman:", data.pac_man.current_position,
+            "Ghosts:", [g.current_position for g in data.ghosts.ghosts]
+        )
+    if data.configuration.lives <= 0:
+        data.game_status = "game_over"
 
 
 if __name__ == "__main__":
@@ -55,11 +154,7 @@ if __name__ == "__main__":
     # length of arguments must be 3
     if len(sys.argv) != 2:
         print("Usage: python3 pac-man.py config.json")
-        sys.exit(0)
+        sys.exit(1)
 
-    # Validate and create config object
-    # breakpoint()
-    config = _load_config(sys.argv[1])
-    print(type(config))
     # Run
-    run(config)
+    run(sys.argv[1])
