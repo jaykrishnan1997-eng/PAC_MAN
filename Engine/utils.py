@@ -15,6 +15,9 @@ def _bfs_came_from(
     grid, start, end
 ) -> dict[tuple[int, int], tuple[tuple[int, int], str]]:
 
+    start = tuple(start)
+    end = tuple(end)
+
     height = len(grid)
     width = len(grid[0])
 
@@ -32,7 +35,7 @@ def _bfs_came_from(
 
         for dir, bit, (dx, dy) in DIRECTIONS:
             # open wall check. if yes wall is open so walkable
-            if grid[y][x] & bit:
+            if not (grid[y][x] & bit):
                 neighbor = (x + dx, y + dy)
 
                 # skipping off grid (entry and exit doorway)
@@ -48,12 +51,15 @@ def _bfs_came_from(
                     came_from[neighbor] = (current, dir)
 
     if end not in came_from and start != end:
-        raise None
+        return None
 
     return came_from
 
 
 def _solve(grid, start, end) -> list[str]:
+
+    start = tuple(start)
+    end = tuple(end)
 
     if start == end:
         return []
@@ -96,7 +102,7 @@ def verify_coherence(grid: list[list[int]]) -> None:
     # Returns a list of error messages for any incoherent wall pairs found.
     errors = []
 
-    if not grid or grid[0]:
+    if not grid or not grid[0]:
         print("Map is empty. Exiting the program")
         sys.exit(1)
 

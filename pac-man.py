@@ -118,6 +118,10 @@ def run(config_filepath):
         and data.game_status == "playing"
     ):
         _data_update(data)
+        print(
+            "Pacman:", data.pac_man.current_position,
+            "Ghosts:", [g.current_position for g in data.ghosts.ghosts]
+        )
     if data.configuration.lives <= 0:
         data.game_status = "game_over"
 

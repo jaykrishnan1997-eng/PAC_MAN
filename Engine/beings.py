@@ -1,7 +1,7 @@
 import sys
 import time
 import random
-from Engine.utils import solve
+from Engine.utils import _solve, DIRECTIONS
 
 
 def _find_free_cell(data, location: list[int, int], forbidden=None):
@@ -162,10 +162,10 @@ class Ghosts:
     def _move(self, ghost):
         target = self._get_target(ghost)
 
-        path = solve(
+        path = _solve(
             self.data.map,
             ghost.current_position,
-            target
+            tuple(target)
         )
 
         if not path:
@@ -173,16 +173,12 @@ class Ghosts:
 
         direction = path[0]
 
-        if direction == 1:
-            ghost.current_position[1] -= 1
-        elif direction == 2:
-            ghost.current_position[0] += 1
-        elif direction == 4:
-            ghost.current_position[1] += 1
-        elif direction == 8:
-            ghost.current_position[0] -= 1
-
-        ghost.direction = direction
+        for name, bit, (dx, dy) in DIRECTIONS:
+            if name == direction:
+                ghost.current_position[0] += dx
+                ghost.current_position[1] += dy
+                ghost.direction = bit
+                break
 
     def move(self):
         for ghost in self.ghosts:
