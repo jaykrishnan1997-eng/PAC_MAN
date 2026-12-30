@@ -55,7 +55,7 @@ class Visualizer:
         self.player_motion = CellMotion(0.12)
 
         self.ghost_motions = [
-            CellMotion(0.25) for _ in self.ghost_colors
+            CellMotion(1.0) for _ in self.ghost_colors
         ]
 
         self.last_lives: int | None = None
