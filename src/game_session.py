@@ -10,6 +10,7 @@ class GameSession:
     """Connect the engine to the UI."""
 
     TICK_SECONDS = 1.0
+    PLAYER_TICK_SECONDS = 0.20
 
     ACTION_KEYS = {
         "UP": 1,
@@ -32,21 +33,36 @@ class GameSession:
         self._source_map: list[list[int]] | None = None
         self._maze: tuple[tuple[int, ...], ...] = ()
 
+        self._player_direction: int | None = None
+        self._player_elapsed = 0.0
+
     def step(self, actions: list[str], dt_seconds: float) -> None:
-        """Process key presses and schedule ghost movement separately."""
+        """Process key presses, schedule player and ghost movement."""
         data = self.data
 
         if data.game_status != "playing":
+            self._player_direction = None
+            self._player_elapsed = 0.0
             return
 
         updates: list[int | None] = []
 
+        # Remember last direction requested by player
         for action in actions:
             key = self.ACTION_KEYS.get(action)
 
             if key is not None:
-                updates.append(key)
+                self._player_direction = key
 
+        # Schedule continous player movement:
+        if self._player_direction is not None:
+            self._player_elapsed += dt_seconds
+
+            while self._player_elapsed >= self.PLAYER_TICK_SECONDS:
+                self._player_elapsed -= self.PLAYER_TICK_SECONDS
+                updates.append(self._player_direction)
+
+        # Schedule ghost movement independently.
         self._elapsed += dt_seconds
 
         while self._elapsed >= self.TICK_SECONDS:
@@ -65,6 +81,8 @@ class GameSession:
                 or data.current_level != level
             ):
                 self._elapsed = 0.0
+                self._player_direction = None
+                self._player_elapsed = 0.0
                 break
 
         elapsed = time.monotonic() - data.level_start_time
