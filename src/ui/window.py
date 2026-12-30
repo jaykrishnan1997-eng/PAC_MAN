@@ -52,7 +52,7 @@ class Visualizer:
             (255, 165, 60),   # Orange
         )
 
-        self.player_motion = CellMotion(0.12)
+        self.player_motion = CellMotion(0.20)
 
         self.ghost_motions = [
             CellMotion(1.0) for _ in self.ghost_colors
