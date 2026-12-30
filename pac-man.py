@@ -7,6 +7,9 @@ from mazegenerator import MazeGenerator
 from Engine.model import Config, Data, config_default
 from Engine.utils import verify_coherence
 
+from src.game_session import GameSession
+from src.ui.window import Visualizer
+
 
 def _load_config(data, config_filepath: str = "config.json"):
     # Check, validate and load the config file
@@ -49,10 +52,9 @@ def _data_initiate(data):
     return _load_level(data)
 
 
-def _data_update(data, key=None):
-    if key is not None:
-        data.pac_man.move(key)
-
+def _data_update(data: Data, key: int | None = None) -> None:
+    """Process a player input or a scheduled ghost move."""
+    
     # a timer that will reduce life and restart level if reached
     elapsed = time.monotonic() - data.level_start_time
     remaining_time = max(
@@ -70,13 +72,19 @@ def _data_update(data, key=None):
         _load_level(data)
         return
 
+    if key is not None:
+            data.pac_man.move(key)
+
     collected_gum = data.gums.collect()
     if collected_gum and not data.gums.gums:
         _next_level(data)
         return
 
     data.ghosts.update_cooldown()
-    data.ghosts.move()
+    
+    if key is None:
+        data.ghosts.move()
+    
     data.ghosts.check_collision()
 
     if data.configuration.lives <= 0:
@@ -122,32 +130,45 @@ def _load_level(data):
     return data
 
 
-def run(config_filepath):
+# def run(config_filepath):
 
-    # initializing the entire core
-    data: Data = Data()
+#     # initializing the entire core
+#     data: Data = Data()
 
-    # Load configuration
+#     # Load configuration
+#     _load_config(data, config_filepath)
+
+#     # Populate and instantiate data for a start
+#     data.game_status = "playing"
+#     data = _data_initiate(data)
+
+#     while (
+#         data.configuration.lives > 0
+#         and data.game_status == "playing"
+#     ):
+#         _data_update(data)
+#         # frame rate should coontrol this
+#         time.sleep(1)
+#         print(
+#             "Pacman:", data.pac_man.current_position,
+#             "Ghosts:", [g.current_position for g in data.ghosts.ghosts]
+#         )
+#     if data.configuration.lives <= 0:
+#         data.game_status = "game_over"
+
+def run(config_filepath: str) -> None:
+    """Initialize the game engine and launch the graphical interface."""
+    data = Data()
+
     _load_config(data, config_filepath)
 
-    # Populate and instantiate data for a start
     data.game_status = "playing"
     data = _data_initiate(data)
 
-    while (
-        data.configuration.lives > 0
-        and data.game_status == "playing"
-    ):
-        _data_update(data)
-        # frame rate should coontrol this
-        time.sleep(1)
-        print(
-            "Pacman:", data.pac_man.current_position,
-            "Ghosts:", [g.current_position for g in data.ghosts.ghosts]
-        )
-    if data.configuration.lives <= 0:
-        data.game_status = "game_over"
+    session = GameSession(data, _data_update)
 
+    visualizer = Visualizer()
+    visualizer.run(session)
 
 if __name__ == "__main__":
 
