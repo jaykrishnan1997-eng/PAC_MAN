@@ -3,6 +3,7 @@ import json
 from pathlib import Path
 from src.ui.state import Session, Snapshot
 from math import ceil
+from src.ui.motion import CellMotion
 
 NORTH = 1  # 0001
 EAST = 2   # 0010
@@ -50,6 +51,14 @@ class Visualizer:
             (80, 230, 230),   # Cyan
             (255, 165, 60),   # Orange
         )
+
+        self.player_motion = CellMotion(0.12)
+
+        self.ghost_motions = [
+            CellMotion(0.25) for _ in self.ghost_colors
+        ]
+
+        self.last_lives: int | None = None
 
     def load_maze(self, filepath: Path) -> list[list[int]]:
         """Load the generated sample maze."""
@@ -147,18 +156,18 @@ class Visualizer:
             self.screen.blit(text, rect)
 
     def get_cell_center(
-        self, col: int, row: int
+        self, col: float, row: float
     ) -> tuple[int, int]:
-        """Convert maze coordinates to pixel coordinates."""
+        """Convert a fractional maze position to pixel coordinates."""
         half_cell = self.cell_size // 2
 
-        x = self.offset_x + col * self.cell_size + half_cell
-        y = self.offset_y + row * self.cell_size + half_cell
+        x = self.offset_x + round(col * self.cell_size) + half_cell
+        y = self.offset_y + round(row * self.cell_size) + half_cell
 
         return x, y
 
-    def draw_player(self, col: int, row: int) -> None:
-        """Draw the player at the center of a maze cell."""
+    def draw_player(self, col: float, row: float) -> None:
+        """Draw the player at its current visual position."""
         center = self.get_cell_center(col, row)
         radius = self.cell_size // 3
 
@@ -190,17 +199,24 @@ class Visualizer:
                     radius
                 )
 
-    def draw_ghosts(self, state: Snapshot) -> None:
-        """Draw visible ghosts at the center of their cells."""
+    def draw_ghosts(
+        self, state: Snapshot, dt_seconds: float
+    ) -> None:
+        """Draw ghosts with interpolated movement."""
         size = self.cell_size * 2 // 3
         thickness = max(1, self.cell_size // 12)
 
         for index, ghost in enumerate(state.ghosts):
+            motion = self.ghost_motions[index]
+
             if ghost.pos is None or ghost.mode == "RETURNING":
+                motion.reset()
                 continue
 
             color = self.ghost_colors[index]
-            center = self.get_cell_center(*ghost.pos)
+
+            position = motion.update(ghost.pos, dt_seconds)
+            center = self.get_cell_center(*position)
 
             rect = pygame.Rect(0, 0, size, size)
             rect.center = center
@@ -239,22 +255,38 @@ class Visualizer:
 
         return actions
 
-    def render(self, state: Snapshot) -> None:
-        """Render the current game state."""
+    def render(self, state: Snapshot, dt_seconds: float) -> None:
+        """Render the current game state with smooth movement."""
 
-        if self.maze is not state.maze:
+        maze_changed = self.maze is not state.maze
+
+        if maze_changed or self.last_lives != state.lives:
+            self.player_motion.reset()
+
+            for motion in self.ghost_motions:
+                motion.reset()
+
+            self.last_lives = state.lives
+
+        if maze_changed:
             self.maze = state.maze
             self.rows = len(self.maze)
             self.columns = len(self.maze[0])
             self.calculate_layout()
 
         self.screen.fill(self.background_color)
+
         self.draw_maze_border()
         self.draw_maze()
         self.draw_hud(state)
         self.draw_pellets(state)
-        self.draw_ghosts(state)
-        self.draw_player(*state.player)
+        self.draw_ghosts(state, dt_seconds)
+
+        position = self.player_motion.update(
+            state.player, dt_seconds
+        )
+
+        self.draw_player(*position)
 
         pygame.display.flip()
 
@@ -275,7 +307,7 @@ class Visualizer:
 
                 state = session.snapshot()
 
-                self.render(state)
+                self.render(state, dt_seconds)
 
         finally:
             pygame.quit()
