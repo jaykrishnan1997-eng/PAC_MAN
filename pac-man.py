@@ -7,6 +7,9 @@ from mazegenerator import MazeGenerator
 from Engine.model import Config, Data, config_default
 from Engine.utils import verify_coherence
 
+from src.game_session import GameSession
+from src.ui.window import Visualizer
+
 
 def _load_config(data, config_filepath: str = "config.json"):
     # Check, validate and load the config file
@@ -122,32 +125,45 @@ def _load_level(data):
     return data
 
 
-def run(config_filepath):
+# def run(config_filepath):
 
-    # initializing the entire core
-    data: Data = Data()
+#     # initializing the entire core
+#     data: Data = Data()
 
-    # Load configuration
+#     # Load configuration
+#     _load_config(data, config_filepath)
+
+#     # Populate and instantiate data for a start
+#     data.game_status = "playing"
+#     data = _data_initiate(data)
+
+#     while (
+#         data.configuration.lives > 0
+#         and data.game_status == "playing"
+#     ):
+#         _data_update(data)
+#         # frame rate should coontrol this
+#         time.sleep(1)
+#         print(
+#             "Pacman:", data.pac_man.current_position,
+#             "Ghosts:", [g.current_position for g in data.ghosts.ghosts]
+#         )
+#     if data.configuration.lives <= 0:
+#         data.game_status = "game_over"
+
+def run(config_filepath: str) -> None:
+    """Initialize the game engine and launch the graphical interface."""
+    data = Data()
+
     _load_config(data, config_filepath)
 
-    # Populate and instantiate data for a start
     data.game_status = "playing"
     data = _data_initiate(data)
 
-    while (
-        data.configuration.lives > 0
-        and data.game_status == "playing"
-    ):
-        _data_update(data)
-        # frame rate should coontrol this
-        time.sleep(1)
-        print(
-            "Pacman:", data.pac_man.current_position,
-            "Ghosts:", [g.current_position for g in data.ghosts.ghosts]
-        )
-    if data.configuration.lives <= 0:
-        data.game_status = "game_over"
+    session = GameSession(data, _data_update)
 
+    visualizer = Visualizer()
+    visualizer.run(session)
 
 if __name__ == "__main__":
 
