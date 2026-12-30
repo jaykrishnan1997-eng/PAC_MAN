@@ -1,7 +1,9 @@
 import time
 from collections.abc import Callable
 
+from Engine.beings import Gums
 from Engine.model import Data
+from src.ui.state import GhostSnapshot, Snapshot
 
 
 class GameSession:
@@ -42,3 +44,43 @@ class GameSession:
         elapsed = time.monotonic() - data.level_start_time
         limit = data.configuration.level_max_time
         self._seconds_left = max(0.0, limit - elapsed)
+
+    def snapshot(self) -> Snapshot:
+        """Create an immutable snapshot of the current game state."""
+        data = self.data
+
+        if data.map is not self._source_map:
+            self._source_map = data.map
+            self._maze = tuple(tuple(row) for row in data.map)
+            
+        pellets: list[tuple[int, int]] = []
+        powers: list[tuple[int, int]] = []
+
+        for gum in data.gums.gums:
+            col, row = gum.position
+
+            if isinstance(gum, Gums.SuperPacgum):
+                powers.append((col, row))
+            else:
+                pellets.append((col, row))
+
+        ghosts = tuple(
+            GhostSnapshot(
+                home=tuple(ghost.initial_position),
+                pos=tuple(ghost.current_position),
+                mode="FLEE" if ghost.edible else "CHASE",
+            )
+            for ghost in data.ghosts.ghosts
+        )
+
+        return Snapshot(
+            maze=self._maze,
+            player=tuple(data.pac_man.current_position),
+            score=data.current_score,
+            lives=data.configuration.lives,
+            level=data.current_level,
+            seconds_left=self._seconds_left,
+            pellets=tuple(pellets),
+            powers=tuple(powers),
+            ghosts=ghosts,
+        )
