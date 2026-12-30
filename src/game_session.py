@@ -11,10 +11,17 @@ class GameSession:
 
     TICK_SECONDS = 1.0
 
+    ACTION_KEYS = {
+        "UP": 1,
+        "RIGHT": 2,
+        "DOWN": 4,
+        "LEFT": 8,
+    }
+
     def __init__(
         self,
         data: Data,
-        update: Callable[[Data], None]
+        update: Callable[[Data, int | None], None],
     ) -> None:
         """Start with an initialized level."""
         self.data = data
@@ -26,19 +33,38 @@ class GameSession:
         self._maze: tuple[tuple[int, ...], ...] = ()
 
     def step(self, actions: list[str], dt_seconds: float) -> None:
-        """Advance the engine independently of the frame rate."""
+        """Process key presses and schedule ghost movement separately."""
         data = self.data
 
         if data.game_status != "playing":
             return
 
+        updates: list[int | None] = []
+
+        for action in actions:
+            key = self.ACTION_KEYS.get(action)
+
+            if key is not None:
+                updates.append(key)
+
         self._elapsed += dt_seconds
 
         while self._elapsed >= self.TICK_SECONDS:
             self._elapsed -= self.TICK_SECONDS
-            self._update(data)
+            updates.append(None)
 
-            if data.game_status != "playing":
+        for key in updates:
+            lives = data.configuration.lives
+            level = data.current_level
+
+            self._update(data, key)
+
+            if (
+                data.game_status != "playing"
+                or data.configuration.lives != lives
+                or data.current_level != level
+            ):
+                self._elapsed = 0.0
                 break
 
         elapsed = time.monotonic() - data.level_start_time

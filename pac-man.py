@@ -52,10 +52,9 @@ def _data_initiate(data):
     return _load_level(data)
 
 
-def _data_update(data, key=None):
-    if key is not None:
-        data.pac_man.move(key)
-
+def _data_update(data: Data, key: int | None = None) -> None:
+    """Process a player input or a scheduled ghost move."""
+    
     # a timer that will reduce life and restart level if reached
     elapsed = time.monotonic() - data.level_start_time
     remaining_time = max(
@@ -73,13 +72,19 @@ def _data_update(data, key=None):
         _load_level(data)
         return
 
+    if key is not None:
+            data.pac_man.move(key)
+
     collected_gum = data.gums.collect()
     if collected_gum and not data.gums.gums:
         _next_level(data)
         return
 
     data.ghosts.update_cooldown()
-    data.ghosts.move()
+    
+    if key is None:
+        data.ghosts.move()
+    
     data.ghosts.check_collision()
 
     if data.configuration.lives <= 0:
