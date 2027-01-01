@@ -193,10 +193,50 @@ class Ghosts:
         self.data.current_score += self.data.configuration.points_per_ghost
         self._respawn(ghost)
 
+    def _radar(self, ghost):
+        """ Given a cell, find a nearest free cell available
+        search in square blocks"""
+        dt = 0
+
+        location = ghost.current_position
+
+        max_distance = max(
+            location[0],
+            len(self.data.map[0]) - 1 - location[0],
+            location[1],
+            len(self.data.map) - 1 - location[1]
+        )
+
+        while dt <= 3 and dt <= max_distance:
+            for x in range(location[0] - dt, location[0] + dt + 1):
+                for y in range(location[1] - dt, location[1] + dt + 1):
+
+                    # only check outer boundary to skip rechecking same cell
+                    if abs(x - location[0]) != dt and abs(y - location[1]) != dt:
+                        continue
+
+                    if 0 <= x < len(self.data.map[0]) and 0 <= y < len(self.data.map):
+                        if [x, y] == self.data.pac_man.current_position:
+                            return True
+            dt += 1
+        return False
+
+    def _get_clyde_target(self, ghost):
+        if self._radar(ghost):
+            return ghost.initial_position
+        else:
+            return self.data.pac_man.current_position
+
     def _get_target(self, ghost):
-        return self.data.pac_man.current_position
-        # if isinstance(ghost, self.Blinky):
-        #     return self._get_blinky_target()
+
+        if isinstance(ghost, self.Blinky):
+            return self.data.pac_man.current_position
+        elif isinstance(ghost, self.Clyde):
+            return self._get_clyde_target(ghost)
+        # elif isinstance(ghost, self.Inky):
+        #     return self._get_inky_target(ghost)
+        # elif isinstance(ghost, self.Pinky):
+        #     return self._get_pinky_target(ghost)
 
 
 class Gums:
