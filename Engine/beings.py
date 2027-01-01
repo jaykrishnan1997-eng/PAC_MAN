@@ -193,6 +193,7 @@ class Ghosts:
         self.data.current_score += self.data.configuration.points_per_ghost
         self._respawn(ghost)
 
+    # For Clyde
     def _radar(self, ghost):
         """ Given a cell, find a nearest free cell available
         search in square blocks"""
@@ -227,16 +228,57 @@ class Ghosts:
         else:
             return self.data.pac_man.current_position
 
+    #  For Inky
+    def _get_inky_target(self, ghost):
+        pacman = self.data.pac_man
+        blinky = self.ghosts[0]
+
+        px, py = pacman.current_position
+        bx, by = blinky.current_position
+
+        # find two cell ahed of pacman
+        if pacman.direction == 1:
+            py -= 2
+        if pacman.direction == 2:
+            px += 2
+        if pacman.direction == 4:
+            py += 2
+        if pacman.direction == 8:
+            px -= 2
+
+        # Double the vector from blinky to that point
+        return _find_free_cell(self.data, [2 * px - bx, 2 * py - by])
+
+    #  For Pinky
+    def _get_pinky_target(self, ghost):
+        pacman = self.data.pac_man
+
+        px, py = pacman.current_position
+
+        # find two cell ahed of pacman
+        if pacman.direction == 1:
+            py -= 2
+        if pacman.direction == 2:
+            px += 2
+        if pacman.direction == 4:
+            py += 2
+        if pacman.direction == 8:
+            px -= 2
+
+        # Double the vector from blinky to that point
+        return _find_free_cell(self.data, [px, py])
+
+    # channel for all ghosts
     def _get_target(self, ghost):
 
         if isinstance(ghost, self.Blinky):
             return self.data.pac_man.current_position
         elif isinstance(ghost, self.Clyde):
             return self._get_clyde_target(ghost)
-        # elif isinstance(ghost, self.Inky):
-        #     return self._get_inky_target(ghost)
-        # elif isinstance(ghost, self.Pinky):
-        #     return self._get_pinky_target(ghost)
+        elif isinstance(ghost, self.Inky):
+            return self._get_inky_target(ghost)
+        elif isinstance(ghost, self.Pinky):
+            return self._get_pinky_target(ghost)
 
 
 class Gums:
